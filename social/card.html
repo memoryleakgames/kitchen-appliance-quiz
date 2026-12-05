@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<!--
+  Source for the link-preview pictures (1200x630), drawn with the quiz's own code:
+    social/card.html            -> images/social-card.png   (the quiz itself)
+    social/card.html?r=toaster  -> images/share/toaster.png (one per result page)
+    social/card.html?shot       -> 1200x675 picture for the home page card
+  tools/make_pages.py renders them all with headless Edge. By hand (Windows, from the game folder):
+    & "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --headless --disable-gpu --hide-scrollbars `
+      --user-data-dir="$env:TEMP\edge-kaq" --window-size=1200,630 --virtual-time-budget=4000 `
+      --screenshot="$PWD\images\social-card.png" "file:///$($PWD -replace '\\','/')/social/card.html"
+  Edge may write the PNG a few seconds after it returns.
+-->
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: #7A5CFF; font-family: Rubik, system-ui, sans-serif; }
+  body.shot { height: 675px; }
+  canvas { display: block; }
+  .main { display: none; box-sizing: border-box; width: 100%; height: 100%; padding: 44px 48px; }
+  .main.on { display: grid; grid-template-columns: 1fr auto; gap: 36px; align-items: center; }
+  .logo { display: inline-block; font-weight: 800; font-size: 40px; color: #FFC845; margin-bottom: 14px;
+    text-shadow: 3px 3px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000; }
+  h1 { margin: 0 0 16px; font-size: 70px; font-weight: 800; line-height: 1.02; color: #fff; text-shadow: 5px 5px 0 #000; }
+  p { margin: 0 0 26px; font-size: 30px; font-weight: 700; color: #fff; }
+  .tag { display: inline-block; padding: 10px 18px; background: #FFC845; color: #000; border: 4px solid #000; box-shadow: 6px 6px 0 #000; font-weight: 800; font-size: 24px; }
+  .grid { display: grid; grid-template-columns: repeat(3, auto); gap: 14px; }
+  .tile { border: 4px solid #000; box-shadow: 5px 5px 0 #000; padding: 4px; line-height: 0; }
+</style></head>
+<body>
+<canvas id="c"></canvas>
+<div class="main" id="main">
+  <div>
+    <span class="logo">QuizzTastic!</span>
+    <h1>Which Kitchen Appliance Are You?</h1>
+    <p>Ten questions. One appliance. <span style="white-space: nowrap">No take-backs.</span></p>
+    <span class="tag">memoryleakgames.com</span>
+  </div>
+  <div class="grid" id="grid"></div>
+</div>
+<script src="../js/data.js"></script>
+<script src="../js/card.js"></script>
+<script>
+  const q = new URLSearchParams(location.search), Q = window.Quiz, id = q.get("r");
+  if (q.has("shot")) document.body.classList.add("shot");
+  Q.BASE = "../";
+  Promise.all([Q.fontsReady(), Q.iconReady()]).then(function () {
+    if (id && Q.byId[id]) { Q.drawCard(document.getElementById("c"), id, "wide"); return; }
+    document.getElementById("c").remove();
+    document.getElementById("main").classList.add("on");
+    ["toaster", "air-fryer", "kettle", "blender", "fridge", "rice-cooker"].forEach(function (rid) {
+      const t = document.createElement("span"); t.className = "tile"; t.style.background = Q.byId[rid].accent;
+      t.appendChild(Q.spriteCanvas(rid, 4)); document.getElementById("grid").appendChild(t);
+    });
+  });
+</script>
+</body></html>

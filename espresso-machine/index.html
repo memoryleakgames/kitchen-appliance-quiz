@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <base href="../">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>The Espresso machine · Which Kitchen Appliance Are You?</title>
+  <meta name="description" content="Ten questions. One appliance. No take-backs. A very scientific personality quiz from MemoryLeak Games.">
+  <meta name="theme-color" content="#7A5CFF">
+  <!-- Lets phones add the quiz to the home screen and open it like an app. -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
+
+  <!-- Link preview. Made by tools/make_pages.py from index.html: edit that, then run the script again. -->
+  <link rel="canonical" href="https://memoryleakgames.com/kitchen-appliance-quiz/espresso-machine/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://memoryleakgames.com/kitchen-appliance-quiz/espresso-machine/">
+  <meta property="og:title" content="I&#x27;m the Espresso machine. Which kitchen appliance are you?">
+  <meta property="og:description" content="High maintenance, very precise, keeps everyone else running.">
+  <meta property="og:image" content="https://memoryleakgames.com/kitchen-appliance-quiz/images/share/espresso-machine.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Result card: the Espresso machine, a pixel-art espresso machine with a little face. High maintenance, very precise, keeps everyone else running.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="I&#x27;m the Espresso machine. Which kitchen appliance are you?">
+  <meta name="twitter:description" content="High maintenance, very precise, keeps everyone else running.">
+  <meta name="twitter:image" content="https://memoryleakgames.com/kitchen-appliance-quiz/images/share/espresso-machine.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-result="espresso-machine">
+  <header class="site">
+    <span class="logo" aria-label="QuizzTastic!">QuizzTastic!</span>
+    <nav class="fake-nav" aria-hidden="true"><span>Quizzes</span><span>Trending</span><span>Your horoscope</span></nav>
+    <button type="button" class="mute" id="mute-btn" aria-pressed="false" aria-label="Sound on">🔊</button>
+  </header>
+
+  <main id="app">
+    <!-- Start -->
+    <section class="screen" id="start">
+      <div class="start-text">
+        <p class="kicker"><span class="hot">Trending</span> 1.2M shares · 10 questions · 2 minutes</p>
+        <h1>Which Kitchen Appliance Are You?</h1>
+        <p class="dek">You won't BELIEVE which one you are.</p>
+        <div class="start-buttons">
+          <button type="button" class="btn primary" id="start-btn">Start the quiz ▶</button>
+          <button type="button" class="btn small" id="start-gallery-btn">See all 12</button>
+        </div>
+        <p class="fine">Answers are final. No take-backs.</p>
+      </div>
+      <div class="start-sprites" id="start-sprites" aria-hidden="true"></div>
+    </section>
+
+    <!-- A question -->
+    <section class="screen" id="question" hidden>
+      <div class="q-top">
+        <span class="q-num" id="q-num">Question 1 of 10</span>
+        <span class="q-bar" aria-hidden="true"><span id="q-fill"></span></span>
+        <button type="button" class="link" id="over-btn">Start over</button>
+      </div>
+      <h2 class="q-text" id="q-text" tabindex="-1"></h2>
+      <div class="answers" id="answers"></div>
+    </section>
+
+    <!-- Calculating -->
+    <section class="screen" id="calc" hidden>
+      <h2>Calculating your appliance…</h2>
+      <p class="calc-line" id="calc-line" aria-live="polite"></p>
+      <span class="q-bar big" aria-hidden="true"><span id="calc-fill"></span></span>
+      <p class="fine">Tap to skip</p>
+    </section>
+
+    <!-- Result (yours, a friend's, or one from the gallery) -->
+    <section class="screen" id="result" hidden>
+      <div class="result-top">
+        <div class="card-wrap"><canvas id="card" width="1080" height="1080" role="img"></canvas></div>
+        <div class="result-side">
+          <p class="kicker" id="r-kicker">You got:</p>
+          <h1 class="r-name" id="r-name"></h1>
+          <p class="r-line" id="r-line"></p>
+          <div class="r-buttons" id="r-buttons"></div>
+          <p class="r-status" id="r-status" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="result-more">
+        <p class="r-blurb" id="r-blurb"></p>
+        <dl class="r-pals">
+          <div><dt>Gets on with</dt><dd id="r-friend"></dd></div>
+          <div><dt>Clashes with</dt><dd id="r-clash"></dd></div>
+        </dl>
+        <div class="r-buttons" id="r-buttons-2"></div>
+      </div>
+      <aside class="related" aria-labelledby="related-h">
+        <h2 id="related-h">Related quizzes</h2>
+        <div class="related-list" id="related"></div>
+      </aside>
+    </section>
+
+    <!-- Gallery -->
+    <section class="screen" id="gallery" hidden>
+      <div class="g-top">
+        <div>
+          <h2>All 12 appliances</h2>
+          <p class="fine" id="g-note">Tap one to meet it.</p>
+        </div>
+        <div class="g-buttons">
+          <button type="button" class="btn primary" id="g-quiz-btn">Take the quiz ▶</button>
+          <button type="button" class="btn small" id="g-back-btn" hidden>Back to my result</button>
+        </div>
+      </div>
+      <div class="g-grid" id="g-grid"></div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    QuizzTastic! is not a real website. A very scientific quiz by <a href="https://memoryleakgames.com/">MemoryLeak Games</a>.
+  </footer>
+
+  <script src="js/audio.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/quiz.js"></script>
+  <script src="js/card.js"></script>
+  <script src="js/main.js"></script>
+  <script src="https://memoryleakgames.com/brand/arcade-bar.js" defer></script>
+  <script src="https://memoryleakgames.com/brand/home-screen-tip.js" defer></script>
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "4a791e67596e4e0abd8a92e2fd5c1e85"}'></script>
+</body>
+</html>

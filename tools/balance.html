@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<!--
+  Balance check: open this file in a browser after changing any answer's points in js/data.js.
+  It plays every possible run (4^10 = 1,048,576) and shows how often each result comes up.
+  Target: every result between 6% and 11% (an even split is 8.3%).
+-->
+<html lang="en"><head><meta charset="utf-8"><title>Balance check · Which Kitchen Appliance Are You?</title>
+<style>
+  body { font: 16px/1.4 system-ui, sans-serif; margin: 24px; color: #1E2328; background: #FAF7F0; }
+  table { border-collapse: collapse; margin-top: 12px; }
+  td, th { padding: 4px 12px; border-bottom: 1px solid #ccc; text-align: left; }
+  td.n { text-align: right; font-variant-numeric: tabular-nums; }
+  .bar { display: inline-block; height: 12px; background: #7A5CFF; vertical-align: middle; }
+  .bad { color: #C0392B; font-weight: 700; }
+  .ok { color: #1D6831; font-weight: 700; }
+</style></head>
+<body>
+<h1>Balance check</h1>
+<p id="out">Running every possible set of answers…</p>
+<table id="t"><thead><tr><th>Result</th><th>Share of runs</th><th></th><th>Main / runner-up answers</th></tr></thead><tbody></tbody></table>
+<script src="../js/data.js"></script>
+<script src="../js/quiz.js"></script>
+<script>
+  setTimeout(function () {
+    const Q = window.Quiz, n = Q.QUESTIONS.length, total = Math.pow(4, n), count = {}, main = {}, run = {};
+    const picks = new Array(n).fill(0);
+    for (let k = 0; k < total; k++) {
+      for (let i = 0, v = k; i < n; i++, v = Math.floor(v / 4)) picks[i] = v % 4;
+      const id = Q.score(picks).id; count[id] = (count[id] || 0) + 1;
+    }
+    Q.QUESTIONS.forEach(function (q) { q.a.forEach(function (a) { for (const id in a.p) (a.p[id] === 2 ? main : run)[id] = ((a.p[id] === 2 ? main : run)[id] || 0) + 1; }); });
+    let allOk = true;
+    const body = document.querySelector("#t tbody");
+    Q.RESULTS.forEach(function (r) {
+      const pct = 100 * (count[r.id] || 0) / total, ok = pct >= 6 && pct <= 11;
+      if (!ok) allOk = false;
+      const tr = document.createElement("tr");
+      tr.innerHTML = "<td>" + r.name + "</td><td class='n " + (ok ? "" : "bad") + "'>" + pct.toFixed(1) + "%</td>" +
+        "<td><span class='bar' style='width:" + (pct * 12) + "px'></span></td><td>" + (main[r.id] || 0) + " / " + (run[r.id] || 0) + "</td>";
+      body.appendChild(tr);
+    });
+    document.getElementById("out").innerHTML = "Played all " + total.toLocaleString() + " runs. " +
+      (allOk ? "<span class='ok'>Balanced: every result is between 6% and 11%.</span>" : "<span class='bad'>Out of range: adjust the points in js/data.js.</span>");
+  }, 50);
+</script>
+</body></html>
