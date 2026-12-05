@@ -1,7 +1,7 @@
 # Which Kitchen Appliance Are You?
 
 Studio-wide rules (stack, look, palette, tone, git) are in `../CLAUDE.md`. This file adds quiz-specific detail.
-Repo `memoryleakgames/kitchen-appliance-quiz` (not created on GitHub yet), served by GitHub Pages at
+Repo `memoryleakgames/kitchen-appliance-quiz` (launched 4 Dec 2026), served by GitHub Pages at
 https://memoryleakgames.com/kitchen-appliance-quiz/.
 `DESIGN.md` holds the design the owner approved on 4 Dec 2026 (full doc: https://claude.ai/artifact/3k9y2E2xgywT4zpjMUf41N);
 change it when the rules change.
