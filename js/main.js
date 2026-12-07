@@ -84,7 +84,7 @@
   }
 
   // ---- Calculating ----
-  const CALC_LINES = ["Analysing your vibes…", "Consulting the toaster council…", "Checking your star sign (and your fridge)…", "Descaling the results…"];
+  const CALC_LINES = ["Analyzing your vibes…", "Consulting the toaster council…", "Checking your star sign (and your fridge)…", "Descaling the results…"];
   function calculate() {
     const id = Q.score(picks).id;
     show("calc");
@@ -227,7 +227,7 @@
     show("gallery");
     document.title = "All 12 appliances · Which Kitchen Appliance Are You?";
     $("g-note").textContent = seen.length
-      ? "Ticks mark the ones you've been (" + seen.length + " of 12). Tap one to meet it."
+      ? "Check marks show the ones you've been (" + seen.length + " of 12). Tap one to meet it."
       : "Tap one to meet it.";
     $("g-back-btn").hidden = !last;
     const grid = $("g-grid");
