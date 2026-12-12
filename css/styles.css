@@ -207,7 +207,27 @@ h1, h2 { font-weight: 800; letter-spacing: -.01em; margin: 0; line-height: 1.08;
   .card-wrap { width: calc(100vh - 100px); width: calc(100dvh - 100px); }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .screen { animation: none; }
-  .btn, .answer, .q-bar > span { transition: none; }
+/* Motion follows the shared Motion setting, which follows the device unless changed (js/input.js sets the class). */
+html.ml-reduce-motion .screen { animation: none; }
+html.ml-reduce-motion .btn, html.ml-reduce-motion .answer, html.ml-reduce-motion .q-bar > span { transition: none; }
+
+/* ---- Controllers, Settings and TV (studio standard) ---- */
+.gear + .mute { margin-left: -12px; }
+html.ml-nav .q-text:focus { outline: none; }
+/* Large and TV text zoom the page (--ml-zoom, from js/menus.js); TV also keeps 5% clear of every edge. */
+.site, main, .foot { zoom: var(--ml-zoom, 1); }
+html.ml-tv body { padding: var(--ml-safe); }
+html.ml-tv .btn, html.ml-tv .link { min-height: 48px; }
+@media (min-height: 600px) {
+  html.ml-tv #start { padding-top: 0; gap: 20px; }
+  html.ml-tv #start h1 { font-size: 2.3rem; }
+  html.ml-tv .dek { margin-bottom: 12px; }
+  html.ml-tv .start-sprites .tile:nth-child(n + 9), html.ml-tv .start-text .fine { display: none; }
+  html.ml-tv .r-name { font-size: 2.4rem; }
+  html.ml-tv main { padding-top: 12px; padding-bottom: 12px; }
+  html.ml-tv .q-top { margin-bottom: 8px; }
+  html.ml-tv .q-text { font-size: 1.6rem; margin-bottom: 12px; }
 }
+@media (max-height: 599px) { html.ml-tv .btn { min-height: 44px; } html.ml-tv body { padding: 0 var(--ml-safe); } }
+/* Start buttons in two even columns, so the D-pad and arrow keys move between them predictably. */
+@media (min-height: 481px) { .start-buttons { display: grid; grid-template-columns: repeat(2, auto); justify-content: start; align-items: stretch; } }

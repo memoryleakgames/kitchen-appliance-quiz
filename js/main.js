@@ -23,6 +23,17 @@
     screens.forEach(function (s) { $(s).hidden = s !== name; });
     document.body.dataset.screen = name;
     window.scrollTo(0, 0);
+    setTimeout(function () { aim(name); }, 0); // once the screen's buttons are in
+  }
+
+  // The screen's main button: where a keyboard or controller starts.
+  function aim(name) {
+    const old = document.querySelector("[data-ml-default]"), b = $(name).querySelector(name === "question" ? ".answer" : ".btn.primary");
+    if (old) old.removeAttribute("data-ml-default");
+    if (!b) return;
+    b.setAttribute("data-ml-default", "");
+    const d = input.device();
+    if (name !== "question" && (d === "keyboard" || d === "pad")) b.focus({ preventScroll: true });
   }
 
   function button(label, cls, onClick) {
@@ -63,11 +74,14 @@
       b.type = "button"; b.className = "answer";
       b.innerHTML = '<span class="key">' + "ABCD"[i] + "</span><span></span>";
       b.lastChild.textContent = a.t;
+      if (!i) b.setAttribute("data-ml-default", "");
       b.addEventListener("click", function () { pick(i, b); });
       box.appendChild(b);
     });
     locked = false;
-    $("q-text").focus({ preventScroll: true });
+    // Keyboard and controller players land on the first answer; everyone else keeps the question in focus.
+    const d = input.device();
+    (d === "keyboard" || d === "pad" ? box.firstChild : $("q-text")).focus({ preventScroll: true });
   }
 
   function pick(i, el) {
@@ -270,21 +284,14 @@
     $("mute-btn").setAttribute("aria-label", m ? "Sound off" : "Sound on");
   }
 
-  // ---- Keyboard: 1–4 or A–D pick an answer, arrows move between answers ----
+  // ---- Keyboard: 1–4 or A–D pick an answer (js/input.js moves between buttons with the arrows) ----
   document.addEventListener("keydown", function (e) {
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || menus.top()) return;
     if (document.body.dataset.screen === "question") {
       const k = e.key.toLowerCase();
       let i = "1234".indexOf(k);
       if (i < 0) i = "abcd".indexOf(k);
       if (i >= 0 && k.length === 1) { e.preventDefault(); const b = $("answers").children[i]; pick(i, b); return; }
-      if (e.key === "ArrowDown" || e.key === "ArrowRight" || e.key === "ArrowUp" || e.key === "ArrowLeft") {
-        const list = Array.prototype.slice.call($("answers").children);
-        const at = list.indexOf(document.activeElement);
-        const d = (e.key === "ArrowDown" || e.key === "ArrowRight") ? 1 : -1;
-        const next = list[(at < 0 ? (d > 0 ? 0 : list.length - 1) : (at + d + list.length) % list.length)];
-        if (next) { e.preventDefault(); next.focus(); }
-      }
     } else if (document.body.dataset.screen === "calc" && (e.key === "Enter" || e.key === " ")) {
       e.preventDefault(); $("calc").click();
     }
@@ -296,13 +303,43 @@
   $("g-quiz-btn").addEventListener("click", startQuiz);
   $("g-back-btn").addEventListener("click", function () { if (last) showResult(last, "mine"); });
   $("over-btn").addEventListener("click", function () { Q.sound.click(); show("start"); });
-  $("mute-btn").addEventListener("click", function () {
-    Q.sound.setMuted(!Q.sound.muted); syncMute(); Q.sound.click();
+  $("mute-btn").addEventListener("click", function () { menus.mute(); Q.sound.click(); });
+
+  // ---- Controllers, How to play and Settings (studio standard: js/input.js and js/menus.js) ----
+  function goBack() {
+    if (screen() === "gallery") { if (last) showResult(last, "mine"); else show("start"); }
+    else if (screen() === "result") { if (mode === "browse") showGallery(); else show("start"); }
+  } // no Back during the questions: answers are final
+  function screen() { return document.body.dataset.screen; }
+  const input = window.ML.input.create({
+    actions: {
+      move: { keys: ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"], pad: [12, 13, 14, 15], label: "Choose", touch: "Tap" },
+      confirm: { keys: ["Enter", "Space"], pad: [0], label: "Pick", touch: "Tap" },
+      answer: { keys: ["Digit1", "Digit2", "Digit3", "Digit4"], pad: [], label: "Pick an answer (or A to D)" },
+      back: { keys: ["Escape", "Backspace"], pad: [1], label: "Back" },
+      pause: { keys: ["KeyP"], pad: [9], label: "Settings", touch: "⚙ button" },
+      help: { keys: ["KeyH", "Slash"], pad: [8], label: "How to play", touch: "How to play button" },
+      mute: { keys: ["KeyM"], pad: [], label: "Sound on or off", touch: "Sound button" },
+    },
+    onPauseKey: function () { if (screen() !== "calc" && !menus.top()) menus.settings(); },
+    onMenuBack: goBack,
+  });
+  const menus = window.ML.menus({
+    input: input,
+    screen: function () { return screen() === "calc" ? null : document.body; },
+    help: "<p>Answer ten questions and find out which kitchen appliance you are.</p>" +
+      "<ul><li>Pick whichever answer sounds most like you. There's no timer and no wrong answer.</li>" +
+      "<li>Answers are final. No take-backs, but you can start over or retake it.</li>" +
+      "<li>There are 12 appliances to get. <b>See all 12</b> shows the ones you've been.</li></ul>",
+    table: ["move", "confirm", "answer", "back", "pause", "help", "mute"],
+    rows: ["sound", "volume", "text", "motion", "swap"],
+    oldMute: "kaq.muted",
+    apply: function (s) { Q.sound.setMuted(!s.sound); Q.sound.setVolume(s.volume); syncMute(); },
+    frame: function (io) { if (screen() === "calc" && (io.hit("confirm") || io.hit("back"))) $("calc").click(); },
   });
 
   buildStart();
   buildRelated();
-  syncMute();
   if (pageResult && Q.byId[pageResult]) showResult(pageResult, pageResult === last ? "mine" : "friend");
   else show("start");
 

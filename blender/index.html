@@ -39,6 +39,7 @@
   <header class="site">
     <span class="logo" aria-label="QuizzTastic!">QuizzTastic!</span>
     <nav class="fake-nav" aria-hidden="true"><span>Quizzes</span><span>Trending</span><span>Your horoscope</span></nav>
+    <button type="button" class="mute gear" data-ml-settings aria-label="Settings">⚙</button>
     <button type="button" class="mute" id="mute-btn" aria-pressed="false" aria-label="Sound on">🔊</button>
   </header>
 
@@ -51,6 +52,8 @@
         <p class="dek">You won't BELIEVE which one you are.</p>
         <div class="start-buttons">
           <button type="button" class="btn primary" id="start-btn">Start the quiz ▶</button>
+          <button type="button" class="btn small" data-ml-help>How to play</button>
+          <button type="button" class="btn small" data-ml-settings>Settings</button>
           <button type="button" class="btn small" id="start-gallery-btn">See all 12</button>
         </div>
         <p class="fine">Answers are final. No take-backs.</p>
@@ -66,7 +69,7 @@
         <button type="button" class="link" id="over-btn">Start over</button>
       </div>
       <h2 class="q-text" id="q-text" tabindex="-1"></h2>
-      <div class="answers" id="answers"></div>
+      <div class="answers" id="answers" role="group" aria-labelledby="q-text"></div>
     </section>
 
     <!-- Calculating -->
@@ -127,6 +130,8 @@
   <script src="js/data.js"></script>
   <script src="js/quiz.js"></script>
   <script src="js/card.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/menus.js"></script>
   <script src="js/main.js"></script>
   <script src="https://memoryleakgames.com/brand/arcade-bar.js" defer></script>
   <script src="https://memoryleakgames.com/brand/home-screen-tip.js" defer></script>
